@@ -1,0 +1,65 @@
+﻿@page "/Emps/edit/{id:int}"
+<PageTitle>Employee Edit</PageTitle>
+<h3>EditEmployeeComponent</h3>
+@if (EmployeeObj != null)
+{
+    <EditForm Model="EmployeeObj" OnValidSubmit="Save">
+        <div>
+            <label>Name</label>
+            <InputText class="form form-control" @bind-Value="EmployeeObj.name"></InputText>
+        </div>
+        <div>
+            <label>Salary</label>
+            <InputNumber class="form form-control" @bind-Value="EmployeeObj.salary"></InputNumber>
+        </div>
+        <div>
+            <label>Department</label>
+            @* <InputNumber class="form form-control" @bind-Value="EmployeeObj.departmentId"></InputNumber> *@
+            <InputSelect class="form form-control" @bind-Value="EmployeeObj.departmentId">
+                <option value="0">--Select--</option>
+                @foreach (var deptItem in DeptList)
+                {
+                    <option value="@deptItem.id">@deptItem.name</option>
+                }
+            </InputSelect>
+        </div>
+        <br />
+        <input type="submit" class="btn btn-success" value="Save"/>
+    </EditForm>    
+    <h3>@EmployeeObj.name </h3>
+    <h3>@EmployeeObj.departmentId </h3>
+    <h3>@EmployeeObj.salary </h3>
+    <h3>@EmployeeObj.id </h3>
+}
+else
+{
+    <h2>Wait .. or invalid id</h2>
+}
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+    public Employee EmployeeObj { get; set; }
+    public List<Department> DeptList { get; set; }
+
+    [Inject]
+    public IServices<Employee> EmpService { get; set; }
+    [Inject]
+    public NavigationManager NavManager { get; set; }
+    [Inject]
+    public IServices<Department> DeptService { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        EmployeeObj=await EmpService.GetAsync(id);
+        DeptList = await DeptService.GetAllAsync();
+        base.OnInitializedAsync();
+    }
+    public async void Save()
+    {
+        //send request to web api
+        await EmpService.Update(id, EmployeeObj);
+        //nav Emps
+        NavManager.NavigateTo("/Emps");
+    }
+}
